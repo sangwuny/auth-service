@@ -1,0 +1,54 @@
+plugins {
+    id 'java'
+    id 'application'
+    id 'com.github.johnrengelman.shadow' version '8.1.1'
+}
+
+group = 'org.sangwuny'
+version = '0.1.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+ext {
+    springVersion = '6.1.14'
+    tomcatVersion = '10.1.26'
+    slf4jVersion = '2.0.13'
+    logbackVersion = '1.5.6'
+}
+
+dependencies {
+    // Spring MVC (Spring 6 = Jakarta 기반)
+    implementation "org.springframework:spring-webmvc:${springVersion}"
+
+    // Embedded Tomcat (Jakarta Servlet 6)
+    implementation "org.apache.tomcat.embed:tomcat-embed-core:${tomcatVersion}"
+    implementation "org.apache.tomcat.embed:tomcat-embed-jasper:${tomcatVersion}" // JSP 안 쓰면 지워도 됨
+
+    // Logging
+    implementation "org.slf4j:slf4j-api:${slf4jVersion}"
+    runtimeOnly "ch.qos.logback:logback-classic:${logbackVersion}"
+
+    testImplementation platform("org.junit:junit-bom:5.10.2")
+    testImplementation "org.junit.jupiter:junit-jupiter"
+}
+
+application {
+    mainClass = 'org.sangwuny.backend.App'
+}
+
+tasks.test {
+    useJUnitPlatform()
+}
+
+// fat-jar 생성: build/libs/backend-0.1.0-all.jar
+tasks.shadowJar {
+    archiveClassifier.set('all')
+}
